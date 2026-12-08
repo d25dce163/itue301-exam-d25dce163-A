@@ -43,3 +43,24 @@ git add -A
 git commit -m "Task 2: Integrate APIs, lazy loading and frontend performance"
 git push
 ```
+
+## Task 3
+**Implemented:** Express server with 8 required endpoints (plus agent list and public tracking), requestLogger, authGuard, authorize, validateParcel, 404 and global error handler, bcrypt hashing, JWT with 1h expiry, role always customer on register. Models are basic here; full validation is Task 4.
+
+**Important files:** backend/server.js · routes/*.js · controllers/authController.js, parcelController.js, hubController.js · middleware/requestLogger.js, authGuard.js, authorize.js, validateParcel.js, errorHandler.js
+
+**Run:** `cd backend; copy .env.example .env; npm install; npm start`
+
+**Test:** Thunder Client: register (201), login (token), GET /parcels/my without token (401), with a customer token on PATCH /hubs/:id (403), POST /parcels with weightKg:'x' (400). Create the agent in Compass by setting role to agent.
+
+**Viva:**
+- **Why must requestLogger come first?** So it wraps every request, including ones rejected later; res.on('finish') reports the final status code.
+- **401 vs 403?** 401: you are not authenticated (no or bad token). 403: you are authenticated but your role is not allowed.
+- **Why ignore role on register?** Otherwise anyone could register as an agent. Agents are created directly in the database.
+
+**Git:**
+```powershell
+git add -A
+git commit -m "Task 3: Implement Express REST API and JWT authentication"
+git push
+```

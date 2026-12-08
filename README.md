@@ -63,3 +63,7 @@ One repository, five commits, one per task (`git log --oneline` shows them). See
 The saving is small because the panel is small; the point is that agent-only code is not sent to customers.
 
 **Verify in Chrome DevTools:** open DevTools → Network → throttling "Slow 3G" → hard reload on `/my-parcels` (no `AgentPanel-*.js`) → log in as the agent and open `/agent` → the `AgentPanel-*.js` request appears only then. Screenshot both for the report.
+
+## Richardson Maturity Model
+**Level 2.** Resources have their own URLs (`/hubs`, `/parcels/my`) and the API uses the right HTTP verbs (GET/POST/PATCH) with meaningful status codes (201, 400, 401, 403, 404, 409).
+It does not reach Level 3 because responses carry no hypermedia (HATEOAS) links to next actions.
