@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+require('./listeners/notificationListener'); // register the event listener once at start
 
 const app = express();
 app.use(requestLogger);

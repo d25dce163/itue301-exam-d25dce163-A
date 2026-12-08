@@ -1,7 +1,9 @@
 const Parcel = require('../models/Parcel');
 const Hub = require('../models/Hub');
+const Customer = require('../models/Customer');
 const calcCharge = require('../utils/charge');
 const newTrackingId = require('../utils/trackingId');
+const parcelEvents = require('../events/parcelEvents');
 const asyncHandler = require('../utils/asyncHandler');
 
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
@@ -17,7 +19,12 @@ exports.createParcel = asyncHandler(async (req, res) => {
     destinationCity, weightKg, serviceType, charge: calcCharge(weightKg, serviceType),
   });
 
+  const customer = await Customer.findById(req.user.id);
   res.status(201).json({ success: true, data: parcel });
+  // Fire-and-forget: the response above is already sent, listener runs in the background.
+  parcelEvents.emit('parcel-booked', {
+    trackingId: parcel.trackingId, destinationCity: parcel.destinationCity, email: customer?.email,
+  });
 });
 
 exports.myParcels = asyncHandler(async (req, res) => {

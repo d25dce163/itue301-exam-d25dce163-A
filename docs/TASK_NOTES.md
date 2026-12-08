@@ -85,3 +85,24 @@ git add -A
 git commit -m "Task 4: Implement MongoDB schemas, validation and parcel business logic"
 git push
 ```
+
+## Task 5
+**Implemented:** node-cache with 60s TTL on GET /hubs with X-Cache MISS/HIT, invalidation on hub PATCH, custom EventEmitter shared instance, parcel-booked event emitted after saving, separate listener simulating a 2s SMS with [NOTIFY] logs and try/catch, 201 sent without waiting, scaling analysis.
+
+**Important files:** backend/cache/hubCache.js · events/parcelEvents.js · listeners/notificationListener.js · controllers/hubController.js, parcelController.js · server.js
+
+**Run:** `cd backend; npm start`
+
+**Test:** GET /hubs twice: X-Cache MISS then HIT. PATCH a hub as agent, GET again: MISS with the new value. POST a parcel and watch the console: the [POST] 201 line prints before [NOTIFY] done.
+
+**Viva:**
+- **Why is the 201 sent before the notification finishes?** The listener runs asynchronously after emit(); the controller does not await it, so the client is not delayed by the 2-second SMS.
+- **Why a single cache key?** One cache.del('hubs:all') invalidates everything the list endpoint serves.
+- **What breaks with 3 instances?** Each has its own cache and its own EventEmitter, so caches go stale and events stay local. Use Redis and a message broker.
+
+**Git:**
+```powershell
+git add -A
+git commit -m "Task 5: Implement caching and event-driven background processing"
+git push
+```

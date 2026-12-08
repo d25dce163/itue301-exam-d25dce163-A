@@ -73,3 +73,22 @@ It does not reach Level 3 because responses carry no hypermedia (HATEOAS) links 
 - Cancel: only when `booked` (400) and only by the owner (403).
 - Status: forward only `booked → in-transit → out-for-delivery → delivered`; the new index must be current + 1 (else 400).
 - Errors: `ValidationError` → 400 with a list, duplicate key 11000 → 409, `CastError` → 400.
+
+## Caching, events and scaling
+### Cache timings: `GET /api/v1/hubs` (Postman)
+> Fill in YOUR measured values before submitting. Nothing here is invented.
+
+| Run | MISS (ms) | HIT (ms) |
+|---|---|---|
+| 1 | ___ | ___ |
+| 2 | ___ | ___ |
+| 3 | ___ | ___ |
+| **Average** | ___ | ___ |
+
+Interpretation: _write one sentence, for example that a HIT skips MongoDB and so answers faster than a MISS._
+
+### Event-driven notification
+`POST /parcels` saves the parcel, sends the 201 response, then emits `parcel-booked`. `listeners/notificationListener.js` simulates a 2-second SMS and logs `[NOTIFY] start` and `[NOTIFY] done` with timestamps, so the `[POST]` log line appears before `[NOTIFY] done`.
+
+### Scaling analysis (3 instances behind a load balancer)
+`node-cache` lives inside each process, so every instance has its own copy: a hub update that clears the cache on instance A leaves B and C serving stale data for up to 60 seconds. Replace it with a shared Redis cache. The in-process `EventEmitter` only reaches listeners in the same process and loses pending events if that instance crashes, so replace it with a message broker (RabbitMQ, BullMQ on Redis, or SQS) that any worker can consume. In stateless service design an instance keeps nothing another instance needs: JWT already makes authentication stateless, and cache plus events must move to shared services too.
