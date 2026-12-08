@@ -49,3 +49,17 @@ Passwords are hashed with bcrypt. Login returns a JWT (payload `id`, `role`, exp
 
 ## Commit history
 One repository, five commits, one per task (`git log --oneline` shows them). See PROJECT_SETUP.md.
+
+## Lazy loading and bundle size
+`AgentPanel` uses `React.lazy` + `Suspense` (fallback "Loading agent tools…"). The 3D hero scene is also lazy, so Three.js (about 841 kB) never blocks the first paint of other pages.
+
+`npm run build`, same code, before and after making AgentPanel lazy (measured):
+
+| Build | Main JS bundle | Gzip | Separate chunk |
+|---|---|---|---|
+| Before (static import) | 189.94 kB | 61.23 kB | none |
+| After (`React.lazy`) | 187.65 kB | 60.75 kB | `AgentPanel-*.js` 2.49 kB |
+
+The saving is small because the panel is small; the point is that agent-only code is not sent to customers.
+
+**Verify in Chrome DevTools:** open DevTools → Network → throttling "Slow 3G" → hard reload on `/my-parcels` (no `AgentPanel-*.js`) → log in as the agent and open `/agent` → the `AgentPanel-*.js` request appears only then. Screenshot both for the report.

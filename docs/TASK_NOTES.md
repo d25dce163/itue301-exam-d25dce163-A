@@ -21,3 +21,25 @@ git add -A
 git commit -m "Task 1: Implement React component architecture, routing and authentication state"
 git push -u origin main
 ```
+
+## Task 2
+**Implemented:** fetch wrapper with Bearer token and VITE_API_URL, MyParcels with parcels/loading/error states, client-side filter, cancel updating state from the response, booking form posting to the API, public Track page, lazy-loaded AgentPanel with Suspense, 401 handling (logout + redirect).
+
+**Important files:** frontend/src/services/api.js · pages/MyParcelsPage.jsx, BookParcelPage.jsx, TrackParcelPage.jsx, AgentPanel.jsx · components/AuthCard.jsx · routes/AppRoutes.jsx · README bundle table
+
+**Run:** `cd frontend; copy .env.example .env; npm run build`
+
+**Test:** Build output lists AgentPanel-*.js as a separate file. In DevTools Network (Slow 3G) it downloads only when /agent opens. Pages need the backend from Task 3 to show data.
+
+**Viva:**
+- **Why set loading=false in finally?** finally runs on success and failure, so the spinner can never get stuck.
+- **What does React.lazy do?** It turns a dynamic import() into a separate chunk that is downloaded the first time the component renders; Suspense shows the fallback meanwhile.
+- **Why filter at render time?** The full array stays in state and .filter() derives the visible list, so changing the filter needs no new request.
+
+**Git:**
+```powershell
+Remove-Item frontend\src\utils\sampleParcels.js
+git add -A
+git commit -m "Task 2: Integrate APIs, lazy loading and frontend performance"
+git push
+```
