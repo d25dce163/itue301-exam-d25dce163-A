@@ -64,3 +64,24 @@ git add -A
 git commit -m "Task 3: Implement Express REST API and JWT authentication"
 git push
 ```
+
+## Task 4
+**Implemented:** Full Mongoose schemas (required, unique, lowercase, select:false, enum, match, min/max, timestamps), compound index, seed script, server-side charge, unique trackingId, hub must be operational, owner-only cancel, forward-only status, populate and newest-first sort, ValidationError/11000/CastError mapping.
+
+**Important files:** backend/models/Customer.js, Hub.js, Parcel.js · controllers/parcelController.js · middleware/errorHandler.js · seed.js
+
+**Run:** `cd backend; npm run seed; npm start`
+
+**Test:** Register the same email twice (409). POST a parcel with weightKg 50 (400 list). GET /parcels/abc/cancel style bad id (400). Move a parcel booked→delivered directly (400). Book from the offline hub Rajkot (400).
+
+**Viva:**
+- **Why select:false on password?** Queries never return the hash by default; login opts in with .select('+password').
+- **How does forward-only status work?** FLOW is an ordered array; a move is valid only when indexOf(new) equals indexOf(current)+1.
+- **What does the compound index give?** It makes 'my parcels, newest first' use one index for the filter and the sort.
+
+**Git:**
+```powershell
+git add -A
+git commit -m "Task 4: Implement MongoDB schemas, validation and parcel business logic"
+git push
+```

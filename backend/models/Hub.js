@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
-module.exports = mongoose.model('Hub', new mongoose.Schema({
-  name: { type: String, required: true },
-  city: { type: String, required: true },
-  pincode: String,
+const schema = new mongoose.Schema({
+  name: { type: String, required: [true, 'Hub name is required'] },
+  city: { type: String, required: [true, 'City is required'] },
+  pincode: { type: String, required: [true, 'Pincode is required'], match: [/^\d{6}$/, 'Pincode must be 6 digits'] },
   isOperational: { type: Boolean, default: true },
-}, { timestamps: true }));
+}, { timestamps: true });
+module.exports = mongoose.model('Hub', schema);

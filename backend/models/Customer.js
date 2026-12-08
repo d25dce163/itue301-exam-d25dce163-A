@@ -1,9 +1,10 @@
 const mongoose = require('mongoose');
-// Basic schema for Task 3. Full validation rules are added in Task 4.
-module.exports = mongoose.model('Customer', new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true, lowercase: true },
-  password: { type: String, required: true, select: false },
+const schema = new mongoose.Schema({
+  name: { type: String, required: [true, 'Name is required'], trim: true },
+  email: { type: String, required: [true, 'Email is required'], unique: true, lowercase: true, trim: true,
+    match: [/^\S+@\S+\.\S+$/, 'Email format is invalid'] },
+  password: { type: String, required: [true, 'Password is required'], select: false },
   phone: String,
   role: { type: String, enum: ['customer', 'agent', 'admin'], default: 'customer' },
-}, { timestamps: true }));
+}, { timestamps: true });
+module.exports = mongoose.model('Customer', schema);

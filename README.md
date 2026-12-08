@@ -67,3 +67,9 @@ The saving is small because the panel is small; the point is that agent-only cod
 ## Richardson Maturity Model
 **Level 2.** Resources have their own URLs (`/hubs`, `/parcels/my`) and the API uses the right HTTP verbs (GET/POST/PATCH) with meaningful status codes (201, 400, 401, 403, 404, 409).
 It does not reach Level 3 because responses carry no hypermedia (HATEOAS) links to next actions.
+
+## Business rules and error mapping
+- Booking: hub must exist and be operational (400), server-side charge, unique `SP<timestamp><3 digits>` tracking ID.
+- Cancel: only when `booked` (400) and only by the owner (403).
+- Status: forward only `booked → in-transit → out-for-delivery → delivered`; the new index must be current + 1 (else 400).
+- Errors: `ValidationError` → 400 with a list, duplicate key 11000 → 409, `CastError` → 400.
